@@ -1,0 +1,28 @@
+name: Commit diário
+
+on:
+  schedule:
+    - cron: "7 13 * * *" # 10h07 em Brasília (UTC-3)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Atualizar o comentário invisível do README
+        run: |
+          sed -i '/^<!-- atualizado em: .* -->$/d' README.md
+          [ -z "$(tail -c1 README.md)" ] || echo >> README.md
+          echo "<!-- atualizado em: $(TZ=America/Sao_Paulo date '+%F %T') -->" >> README.md
+
+      - name: Commit e push
+        run: |
+          git config user.name "IcaroMartins07"
+          git config user.email "150202500+IcaroMartins07@users.noreply.github.com"
+          git commit -am "docs: atualização diária do README"
+          git push
